@@ -1,0 +1,178 @@
+/dts-v1/;
+/plugin/;
+
+&display_subsystem { status = "okay"; };
+&vop { status = "okay"; };
+&route_dsi { status = "okay"; };
+&dsi_dphy { status = "okay"; };
+&dsi_in_vop { status = "okay"; };
+
+&pwm0_4ch_2 {
+	/* The carrier routes backlight PWM through RMIO1. The PWM driver selects "active". */
+	pinctrl-names = "active";
+	pinctrl-0 = <&rm_io1_pwm0_ch2>;
+	status = "okay";
+};
+
+&dsi {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+
+			dsi_out_panel: endpoint {
+				remote-endpoint = <&panel_in_dsi>;
+			};
+		};
+	};
+
+	lyra_panel: panel@0 {
+		status = "okay";
+		compatible = "simple-panel-dsi";
+		reg = <0x0>;
+
+		prepare-delay-ms = <0x78>;
+		reset-delay-ms = <0x78>;
+		init-delay-ms = <0x78>;
+		disable-delay-ms = <0x78>;
+		unprepare-delay-ms = <0x78>;
+
+		bpc = <8>;
+		dsi,flags = <0xa03>;
+		dsi,format = <0x00>;
+		dsi,lanes = <0x02>;
+		reset-gpios = <&gpio0 0 1>;
+
+		width-mm = <0xd8>;
+		height-mm = <0x87>;
+
+		power-supply = <&vcc_3v3>;
+		backlight = <&backlight>;
+
+		panel-init-sequence = [
+			39 00 06 f0 55 aa 52 08 00
+			39 00 03 f6 5a 87
+			15 00 02 c1 3f
+			15 00 02 c6 f8
+			15 00 02 c9 10
+			15 00 02 cd 25
+			15 00 02 3a 50
+			15 00 02 f8 8a
+			15 00 02 ac 45
+			15 00 02 a7 47
+			15 00 02 a0 99
+			39 00 05 86 99 a3 a3 41
+			39 00 04 87 04 03 66
+			39 00 05 fa 08 08 00 04
+			15 00 02 a3 22
+			39 00 04 fd 3c 3c 00
+			15 00 02 6b 07
+			15 00 02 9a 75
+			15 00 02 9b 85
+			39 00 03 82 40 40
+			15 00 02 b1 10
+			39 00 03 7a 13 1a
+			39 00 03 7b 13 1a
+			39 00 08 69 14 22 14 22 44 22 08
+			39 00 21 6d 1e 1e 13 14 11 12 1e 0d 02 08 03 04 00 1f 1e 1e 1e 1e 1f 00 04 03 07 01 0d 1e 0a 09 0c 0b 1e 1e
+			39 00 09 60 38 0a 21 6c 38 09 21 6c
+			39 00 09 63 38 08 21 6c 38 07 21 6c
+			39 00 09 61 32 83 21 6c 82 91 6c 6c
+			39 00 07 66 78 0e 02 91 03 03
+			39 00 11 64 38 08 02 7e 03 03 38 06 02 81 03 03 21 6c 21 6c
+			39 00 11 65 38 04 02 83 03 03 38 02 02 85 03 03 21 6c 21 6c
+			39 00 35 d1 00 00 00 00 00 00 00 5d 00 60 00 b0 00 b3 00 ee 01 1d 01 6d 01 a6 02 0b 02 55 02 56 02 9d 02 e4 03 10 03 44 03 84 03 90 03 ae 03 b5 03 d8 03 e6 03 f7 03 ff
+			39 00 35 d2 00 00 00 00 00 00 00 5d 00 60 00 b0 00 b3 00 ee 01 1d 01 6d 01 a6 02 0b 02 55 02 56 02 9d 02 e4 03 10 03 44 03 84 03 90 03 ae 03 b5 03 d8 03 e6 03 f7 03 ff
+			39 00 35 d3 00 00 00 00 00 00 00 5d 00 60 00 b0 00 b3 00 ee 01 1d 01 6d 01 a6 02 0b 02 55 02 56 02 9d 02 e4 03 10 03 44 03 84 03 90 03 ae 03 b5 03 d8 03 e6 03 f7 03 ff
+			39 00 35 d4 00 00 00 00 00 00 00 5d 00 60 00 b0 00 b3 00 ee 01 1d 01 6d 01 a6 02 0b 02 55 02 56 02 9d 02 e4 03 10 03 44 03 84 03 90 03 ae 03 b5 03 d8 03 e6 03 f7 03 ff
+			39 00 35 d5 00 00 00 00 00 00 00 5d 00 60 00 b0 00 b3 00 ee 01 1d 01 6d 01 a6 02 0b 02 55 02 56 02 9d 02 e4 03 10 03 44 03 84 03 90 03 ae 03 b5 03 d8 03 e6 03 f7 03 ff
+			39 00 35 d6 00 00 00 00 00 00 00 5d 00 60 00 b0 00 b3 00 ee 01 1d 01 6d 01 a6 02 0b 02 55 02 56 02 9d 02 e4 03 10 03 44 03 84 03 90 03 ae 03 b5 03 d8 03 e6 03 f7 03 ff
+			05 78 01 11
+			05 00 01 29
+		];
+
+		display-timings {
+		native-mode = <&panel_timing>;
+		panel_timing: timing0 {
+			clock-frequency = <23000000>;
+			hactive = <480>;
+			vactive = <640>;
+
+			hsync-len = <16>;
+			hback-porch = <20>;
+			hfront-porch = <32>;
+
+			vsync-len = <8>;
+			vback-porch = <20>;
+			vfront-porch = <12>;
+
+			hsync-active = <1>;
+			vsync-active = <0>;
+			de-active = <1>;
+			pixelclk-active = <1>;
+		};
+	};
+
+		ports {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			port@0 {
+				reg = <0x00>;
+
+				panel_in_dsi: endpoint {
+					remote-endpoint = <&dsi_out_panel>;
+				};
+			};
+		};
+	};
+};
+
+&{/} {
+	backlight: backlight {
+	 compatible = "pwm-backlight";
+	 pwms = <&pwm0_4ch_2 0 25000 0>;
+	 brightness-levels = <
+	    0 20 20 21 21 22 22 23
+	   23 24 24 25 25 26 26 27
+	   27 28 28 29 29 30 30 31
+	   31 32 32 33 33 34 34 35
+	   35 36 36 37 37 38 38 39
+	   40 41 42 43 44 45 46 47
+	   48 49 50 51 52 53 54 55
+	   56 57 58 59 60 61 62 63
+	   64 65 66 67 68 69 70 71
+	   72 73 74 75 76 77 78 79
+	   80 81 82 83 84 85 86 87
+	   88 89 90 91 92 93 94 95
+	   96 97 98 99 100 101 102 103
+	  104 105 106 107 108 109 110 111
+	  112 113 114 115 116 117 118 119
+	  120 121 122 123 124 125 126 127
+	  128 129 130 131 132 133 134 135
+	  136 137 138 139 140 141 142 143
+	  144 145 146 147 148 149 150 151
+	  152 153 154 155 156 157 158 159
+	  160 161 162 163 164 165 166 167
+	  168 169 170 171 172 173 174 175
+	  176 177 178 179 180 181 182 183
+	  184 185 186 187 188 189 190 191
+	  192 193 194 195 196 197 198 199
+	  200 201 202 203 204 205 206 207
+	  208 209 210 211 212 213 214 215
+	  216 217 218 219 220 221 222 223
+	  224 225 226 227 228 229 230 231
+	  232 233 234 235 236 237 238 239
+	  240 241 242 243 244 245 246 247
+	  248 249 250 251 252 253 254 255
+	 >;
+	 default-brightness-level = <200>;
+	 status = "okay";
+	};
+};

@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+
+MNT=${MNT:-/mnt}
+
+mountpoint -q "$MNT"
+mountpoint -q "$MNT/boot"
+
+pacstrap -K "$MNT" archlinuxarm-keyring base dhcpcd dosfstools dtc ex-vi-compat inetutils nano net-tools netctl openssh parted python unzip usbutils wget which
+pacstrap -K "$MNT" hostapd iw nmap wireless-regdb wireless_tools wpa_supplicant
+pacstrap -K "$MNT" btop fastfetch htop hwloc ncdu tmux zsh zsh-completions
+pacstrap -K "$MNT" seatd glmark2 weston
+
+cp -r ./image/sdb3_boot/. "$MNT/boot/"
+cp -a ./image/sdb4_rootfs/. "$MNT/"
+
+arch-chroot "$MNT" chsh -s /usr/bin/zsh root
+
+mkdir -p "$MNT/var/vm"
+dd if=/dev/zero of="$MNT/var/vm/swapfile" bs=1M count=512 status=progress
+chmod 700 "$MNT/var/vm"
+chmod 600 "$MNT/var/vm/swapfile"
+mkswap "$MNT/var/vm/swapfile"
+
+# =====
+
+mkdir -p /etc/systemd/system/sys-subsystem-net-devices-wlu1.device.wants
+ln -s /usr/lib/systemd/system/wpa_supplicant@.service /etc/systemd/system/sys-subsystem-net-devices-wlu1.device.wants/wpa_supplicant@wlu1.service

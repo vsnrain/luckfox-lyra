@@ -1,0 +1,186 @@
+/dts-v1/;
+/plugin/;
+
+&display_subsystem { status = "okay"; };
+&vop { status = "okay"; };
+&route_dsi { status = "okay"; };
+&dsi_dphy { status = "okay"; };
+&dsi_in_vop { status = "okay"; };
+
+&pwm0_4ch_2 {
+	/* The carrier routes backlight PWM through RMIO1. The PWM driver selects "active". */
+	pinctrl-names = "active";
+	pinctrl-0 = <&rm_io1_pwm0_ch2>;
+	status = "okay";
+};
+
+&dsi {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			reg = <1>;
+
+			dsi_out_panel: endpoint {
+				remote-endpoint = <&panel_in_dsi>;
+			};
+		};
+	};
+
+	lyra_panel: panel@0 {
+		status = "okay";
+		compatible = "simple-panel-dsi";
+		reg = <0x0>;
+
+		prepare-delay-ms = <0x78>;
+		reset-delay-ms = <0x78>;
+		init-delay-ms = <0x78>;
+		disable-delay-ms = <0x78>;
+		unprepare-delay-ms = <0x78>;
+
+		bpc = <8>;
+		dsi,flags = <0xa03>;
+		dsi,format = <0x00>;
+		dsi,lanes = <0x02>;
+		reset-gpios = <&gpio0 0 1>;
+
+		width-mm = <0xd8>;
+		height-mm = <0x87>;
+
+		power-supply = <&vcc_3v3>;
+		backlight = <&backlight>;
+
+		panel-init-sequence = [
+			39 00 06 ff 77 01 00 00 13
+			15 00 02 ef 08
+			39 00 06 ff 77 01 00 00 10
+			39 00 03 c0 4f 00
+			39 00 03 c1 10 02
+			39 00 03 c2 31 02
+			15 00 02 cc 10
+			39 00 11 b0 00 10 17 0d 11 06 05 08 07 1f 04 11 0e 29 30 1f
+			39 00 11 b1 00 0d 14 0e 11 06 04 08 08 20 05 13 13 26 30 1f
+			39 00 06 ff 77 01 00 00 11
+			15 00 02 b0 65
+			15 00 02 b1 71
+			15 00 02 b2 82
+			15 00 02 b3 80
+			15 00 02 b5 42
+			15 00 02 b7 85
+			15 00 02 b8 20
+			15 00 02 c0 09
+			15 00 02 c1 78
+			15 00 02 c2 78
+			15 00 02 d0 88
+			15 00 02 ee 42
+			39 00 04 e0 00 00 02
+			39 00 0c e1 04 a0 06 a0 05 a0 07 a0 00 44 44
+			39 00 0d e2 00 00 00 00 00 00 00 00 00 00 00 00
+			39 00 05 e3 00 00 22 22
+			39 00 03 e4 44 44
+			39 00 11 e5 0c 90 a0 a0 0e 92 a0 a0 08 8c a0 a0 0a 8e a0 a0
+			39 00 05 e6 00 00 22 22
+			39 00 03 e7 44 44
+			39 00 11 e8 0d 91 a0 a0 0f 93 a0 a0 09 8d a0 a0 0b 8f a0 a0
+			39 00 08 eb 00 00 e4 e4 44 00 40
+			39 00 11 ed ff f5 47 6f 0b a1 ab ff ff ba 1a b0 f6 74 5f ff
+			39 00 07 ef 08 08 08 40 3f 64
+			39 00 06 ff 77 01 00 00 00
+			39 00 06 ff 77 01 00 00 13
+			39 00 03 e6 16 7c
+			39 00 03 e8 00 0e
+			39 00 06 ff 77 01 00 00 00
+			05 78 01 11
+			39 00 06 ff 77 01 00 00 13
+			39 00 03 e8 00 0c
+			05 0a 01 00
+			39 00 03 e8 00 00
+			39 00 06 ff 77 01 00 00 00
+			15 00 02 3a 77
+			05 14 01 29
+		];
+
+		display-timings {
+		native-mode = <&panel_timing>;
+		panel_timing: timing0 {
+			clock-frequency = <22000000>;
+			hactive = <480>;
+			vactive = <640>;
+
+			hsync-len = <10>;
+			hback-porch = <20>;
+			hfront-porch = <20>;
+
+			vsync-len = <2>;
+			vback-porch = <20>;
+			vfront-porch = <20>;
+
+			hsync-active = <1>;
+			vsync-active = <0>;
+			de-active = <1>;
+			pixelclk-active = <1>;
+		};
+	};
+
+		ports {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			port@0 {
+				reg = <0x00>;
+
+				panel_in_dsi: endpoint {
+					remote-endpoint = <&dsi_out_panel>;
+				};
+			};
+		};
+	};
+};
+
+&{/} {
+	backlight: backlight {
+	 compatible = "pwm-backlight";
+	 pwms = <&pwm0_4ch_2 0 25000 0>;
+	 brightness-levels = <
+	    0 20 20 21 21 22 22 23
+	   23 24 24 25 25 26 26 27
+	   27 28 28 29 29 30 30 31
+	   31 32 32 33 33 34 34 35
+	   35 36 36 37 37 38 38 39
+	   40 41 42 43 44 45 46 47
+	   48 49 50 51 52 53 54 55
+	   56 57 58 59 60 61 62 63
+	   64 65 66 67 68 69 70 71
+	   72 73 74 75 76 77 78 79
+	   80 81 82 83 84 85 86 87
+	   88 89 90 91 92 93 94 95
+	   96 97 98 99 100 101 102 103
+	  104 105 106 107 108 109 110 111
+	  112 113 114 115 116 117 118 119
+	  120 121 122 123 124 125 126 127
+	  128 129 130 131 132 133 134 135
+	  136 137 138 139 140 141 142 143
+	  144 145 146 147 148 149 150 151
+	  152 153 154 155 156 157 158 159
+	  160 161 162 163 164 165 166 167
+	  168 169 170 171 172 173 174 175
+	  176 177 178 179 180 181 182 183
+	  184 185 186 187 188 189 190 191
+	  192 193 194 195 196 197 198 199
+	  200 201 202 203 204 205 206 207
+	  208 209 210 211 212 213 214 215
+	  216 217 218 219 220 221 222 223
+	  224 225 226 227 228 229 230 231
+	  232 233 234 235 236 237 238 239
+	  240 241 242 243 244 245 246 247
+	  248 249 250 251 252 253 254 255
+	 >;
+	 default-brightness-level = <200>;
+	 status = "okay";
+	};
+};

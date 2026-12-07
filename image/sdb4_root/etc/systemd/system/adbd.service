@@ -1,0 +1,13 @@
+[Unit]
+Description=USB ADB Gadget
+After=local-fs.target
+Before=getty.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/adbd-start.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+

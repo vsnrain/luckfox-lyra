@@ -1,0 +1,12 @@
+label: gpt
+label-id: 67EEE63E-9473-48DA-FE3A-05B079702BE5
+device: /dev/sdb
+unit: sectors
+first-lba: 34
+last-lba: 62333918
+sector-size: 512
+
+/dev/sdb1 : start=          64, size=        8128, type=F6C3F723-6978-454C-E90B-F3A56F949AE3, uuid=C354BC7F-B22C-4E9C-B4B6-FD9844E45F34, name="idb"
+/dev/sdb2 : start=        8192, size=        8192, type=F6C3F723-6978-454C-E90B-F3A56F949AE4, uuid=C354BC7F-B22C-4E9C-B4B6-FD9844E45F34, name="uboot"
+/dev/sdb3 : start=       16384, size=      409600, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=4920C37D-1547-4A3A-8CD8-DD537E75B664, name="boot"
+/dev/sdb4 : start=      425984, size=     8388608, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, uuid=4800E434-EC1A-4FCD-9EEF-F0571F8B9A09, name="rootfs"
